@@ -49,7 +49,7 @@ function renderCharSelect() {
     }
   });
   drawTitle(132);
-  txt('LEFT / RIGHT TO CHOOSE, ENTER TO START', W / 2, 166, '#ffffff', { align: 'center', shadow: SH });
+  txt(KEY('LEFT / RIGHT TO CHOOSE, ENTER TO START', 'TAP TO CHOOSE, TAP AGAIN TO START'), W / 2, 166, '#ffffff', { align: 'center', shadow: SH });
 }
 
 // ---------------- Intro ----------------
@@ -103,7 +103,7 @@ function renderTitle() {
   panel(98, 74, 124, 64, { alpha: 0.75 });
   drawMenu(titleItems(), W / 2, 80, 12);
   drawChar(46, 156, Math.floor(G.t * 1.5) % 6 === 0 ? 'right' : 'down', 'S', Math.round(Math.sin(G.t * 3) * 0.6));
-  txt('ARROWS + ENTER', W / 2 - 30, H - 10, '#e8f0e0', { shadow: SH });
+  txt(KEY('ARROWS + ENTER', 'TAP TO CHOOSE'), W / 2 - 30, H - 10, '#e8f0e0', { shadow: SH });
   if (G.best > 0) txt('BEST: $' + G.best, W - 6, H - 10, '#ffe066', { align: 'right', shadow: SH });
 }
 
@@ -120,11 +120,19 @@ function renderHowto() {
   const L = 24, L2 = 104;
   let y = 30;
   const row = (a, b) => { txt(a, L, y, '#9fe0ff', { shadow: SH }); txt(b, L2, y, '#ffffff', { shadow: SH }); y += 10; };
-  row('ARROWS/WASD', 'WALK OR DRIVE (SHIFT: RUN)');
-  row('SPACE / E', 'DIG, FIX AND SWING');
-  row('TAB / L', 'SWITCH LEVEL');
-  row('G', 'PRACTICE SWING ANY TIME');
-  row('ESC / P', 'PAUSE');
+  if (TOUCH.on) {
+    row('JOYSTICK', 'WALK OR DRIVE (RUN: GO FAST)');
+    row('A BUTTON', 'DIG, FIX AND SWING');
+    row('LEVELS', 'SWITCH LEVEL');
+    row('SWING', 'PRACTICE SWING ANY TIME');
+    row('MENU', 'PAUSE (OR TAP MENUS)');
+  } else {
+    row('ARROWS/WASD', 'WALK OR DRIVE (SHIFT: RUN)');
+    row('SPACE / E', 'DIG, FIX AND SWING');
+    row('TAB / L', 'SWITCH LEVEL');
+    row('G', 'PRACTICE SWING ANY TIME');
+    row('ESC / P', 'PAUSE');
+  }
   y += 2;
   const line = (draw, s, money) => {
     draw(L + 4, y);
@@ -140,7 +148,7 @@ function renderHowto() {
   line((x, yy) => drawIcon('ball', x - 4, yy - 1), 'RANGE: GATHER BALLS, DODGE SHOTS!');
   line((x, yy) => drawIcon('coin', x - 4, yy - 1), 'SHOP + LOST & FOUND AFTER EACH LEVEL');
   line((x, yy) => drawStar(x, yy + 3), 'PONDS? JUST SWIM ACROSS!');
-  if (blink()) txt('PRESS ENTER TO GO BACK', W / 2, 164, '#ffe066', { align: 'center', shadow: SH });
+  if (blink()) txt(KEY('PRESS ENTER', 'TAP') + ' TO GO BACK', W / 2, 164, '#ffe066', { align: 'center', shadow: SH });
 }
 
 // ---------------- Course select ----------------
@@ -180,7 +188,7 @@ function renderCourseSelect() {
   const ax = G.sel ? 236 : 84, ay = 152 + Math.round(Math.sin(G.t * 6));
   ctx.fillStyle = '#ffe066';
   for (let r = 0; r < 4; r++) ctx.fillRect(ax - r, ay + r, 1 + 2 * r, 1);
-  if (blink()) txt('PRESS ENTER TO TEE OFF!', W / 2, 166, '#ffe066', { align: 'center', shadow: SH });
+  if (blink()) txt(KEY('PRESS ENTER', 'TAP') + ' TO TEE OFF!', W / 2, 166, '#ffe066', { align: 'center', shadow: SH });
 }
 
 // ---------------- Round and levels ----------------
@@ -194,7 +202,7 @@ function startRound(ci) {
   G.gadgets = { detector: false };
   G.dog = false; G.dogObj = null;
   const crs = course();
-  G.clubHole = Math.floor(Math.random() * crs.holes.length);
+  G.clubHole = 0; // the golden club is always buried somewhere on Hole 1
   G.levels = [
     ...crs.holes.map((hd, i) => ({ kind: 'hole', idx: i, name: 'HOLE ' + (i + 1) + ' - ' + hd.name })),
     { kind: 'range', idx: crs.holes.length, name: 'DRIVING RANGE' },
@@ -274,7 +282,7 @@ function renderLevels() {
     txt(st, 268, y, L.done ? '#3fd17a' : i === G.cur ? '#ffe066' : '#9fe0ff', { align: 'right', shadow: SH });
   });
   txt(G.lvMsg || 'EACH LEVEL CAN BE FINISHED ONCE PER ROUND', W / 2, 132, G.lvMsg ? '#ff9a7a' : '#c8d0c0', { align: 'center', shadow: SH });
-  txt('ENTER: GO    TAB: CLOSE', W / 2, 150, '#9fe0ff', { align: 'center', shadow: SH });
+  txt(KEY('ENTER: GO    TAB: CLOSE', 'TAP: GO    LEVELS: CLOSE'), W / 2, 150, '#9fe0ff', { align: 'center', shadow: SH });
 }
 
 // ---------------- Pause ----------------
@@ -355,7 +363,7 @@ function renderSummary() {
   }
   txt('TOTAL MONEY', Lx, y, '#ffffff', { shadow: SH });
   txt('$' + G.money, R, y, '#ffe066', { align: 'right', shadow: SH });
-  if (blink()) txt('PRESS ENTER TO VISIT THE SHOP', W / 2, 154, '#ffe066', { align: 'center', shadow: SH });
+  if (blink()) txt(KEY('PRESS ENTER', 'TAP') + ' TO VISIT THE SHOP', W / 2, 154, '#ffe066', { align: 'center', shadow: SH });
 }
 
 // ---------------- Final ----------------
@@ -373,7 +381,7 @@ function renderFinal() {
   if (G.bestYards) txt('LONGEST DRIVE: ' + G.bestYards + ' YDS', W / 2, 63, '#9fe0ff', { align: 'center', shadow: SH });
   txt('TREASURE BAG', W / 2, 76, '#9fe0ff', { align: 'center', shadow: SH });
   drawCollection(48, 88, 5, 48, 14);
-  if (blink()) txt('PRESS ENTER', W / 2, 121, '#ffe066', { align: 'center', shadow: SH });
+  if (blink()) txt(KEY('PRESS ENTER', 'TAP TO FINISH'), W / 2, 121, '#ffe066', { align: 'center', shadow: SH });
   drawChar(140, 160, 'down', 'S', -Math.round(Math.abs(Math.sin(G.t * 5)) * 5));
   if (Math.floor(G.t * 2) % 2) drawStar(152, 138);
 }

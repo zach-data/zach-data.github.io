@@ -364,7 +364,7 @@ function renderRangeHUD() {
   if (r.hopper >= r.goal) { if (blink()) txt('RETURN TO CLUBHOUSE!', W / 2 + 10, 3, '#ff9a7a', { align: 'center', shadow: SH }); }
   else txt('DRIVING RANGE', W / 2 + 10, 3, '#ffffff', { align: 'center', shadow: SH });
   txt('BONKS ' + G.stats.bonks, W - 4, 3, '#ffb0a0', { align: 'right', shadow: SH });
-  if (G.state === 'rangePlay' && G.t % 12 < 3 && !G.toast) txt('TAB: LEVELS', W - 4, H - 9, 'rgba(255,255,255,0.55)', { align: 'right' });
+  if (G.state === 'rangePlay' && !TOUCH.on && G.t % 12 < 3 && !G.toast) txt('TAB: LEVELS', W - 4, H - 9, 'rgba(255,255,255,0.55)', { align: 'right' });
   drawToast();
 }
 
@@ -380,7 +380,7 @@ function renderRangeIntro() {
   ctx.fillStyle = '#a0482e'; ctx.fillRect(63, y, 9, 4); ctx.fillStyle = '#efe2c4'; ctx.fillRect(64, y + 4, 7, 3);
   txt('RETURN THEM TO THE CLUBHOUSE', 78, y, '#fff', { shadow: SH }); y += 13;
   txt('ARROWS TO DRIVE, SHIFT FOR TURBO', W / 2, y + 2, '#c8d0c0', { align: 'center', shadow: SH });
-  if (blink()) txt('PRESS ENTER TO START', W / 2, 134, '#ffe066', { align: 'center', shadow: SH });
+  if (blink()) txt(KEY('PRESS ENTER', 'TAP') + ' TO START', W / 2, 134, '#ffe066', { align: 'center', shadow: SH });
 }
 
 function renderRangeDone() {

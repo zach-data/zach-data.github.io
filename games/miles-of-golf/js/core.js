@@ -7,9 +7,24 @@ const ctx = cv.getContext('2d');
 ctx.imageSmoothingEnabled = false;
 const SH = '#0b1a10'; // text shadow colour
 
+// Touch controls turn on for phones/tablets (or ?touch=1); see touch.js.
+const TOUCH = {
+  on: /[?&]touch=1/.test(location.search) || matchMedia('(hover: none) and (pointer: coarse)').matches,
+};
+// Pick the keyboard or the touch wording for an on-screen hint.
+const KEY = (keyText, touchText) => (TOUCH.on ? touchText : keyText);
+
 function fit() {
-  const s = Math.min(innerWidth / W, innerHeight / H);
-  const k = s >= 1 ? Math.floor(s) : s;
+  let aw = innerWidth, ah = innerHeight;
+  const portrait = TOUCH.on && ah > aw;
+  document.body.classList.toggle('portrait', portrait);
+  if (TOUCH.on) {
+    // Leave room for the on-screen controls: below the game in portrait, beside it in landscape.
+    if (portrait) ah -= Math.min(290, ah * 0.45);
+    else aw -= 2 * clamp(aw * 0.18, 110, 160);
+  }
+  const s = Math.min(aw / W, ah / H);
+  const k = s >= 1 && !TOUCH.on ? Math.floor(s) : s;
   cv.style.width = W * k + 'px';
   cv.style.height = H * k + 'px';
 }
