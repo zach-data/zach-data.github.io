@@ -339,7 +339,7 @@ function renderHoleHUD() {
       panel(Math.round(W / 2 - w / 2), H - 15, w, 12, { alpha: 0.85 });
       txt(s, W / 2, H - 12, '#ffffff', { align: 'center' });
     } else if (G.state === 'play' && G.t % 12 < 3) {
-      if (!TOUCH.on) txt('TAB: LEVELS', W - 4, H - 9, 'rgba(255,255,255,0.55)', { align: 'right' });
+      if (!TOUCH.on) txt('TAB: SCORECARD', W - 4, H - 9, 'rgba(255,255,255,0.55)', { align: 'right' });
     }
   }
   const helper = animalHelper(h);

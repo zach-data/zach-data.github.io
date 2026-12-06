@@ -239,7 +239,7 @@ function updateDogAsk() {
   if (c < 0) return;
   G.dog = c === 0;
   Sound.play(G.dog ? 'woof' : 'select');
-  go(nextLevel);
+  go(() => openLevels('next'));
 }
 
 function renderDogAsk() {

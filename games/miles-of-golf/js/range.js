@@ -364,7 +364,7 @@ function renderRangeHUD() {
   if (r.hopper >= r.goal) { if (blink()) txt('RETURN TO CLUBHOUSE!', W / 2 + 10, 3, '#ff9a7a', { align: 'center', shadow: SH }); }
   else txt('DRIVING RANGE', W / 2 + 10, 3, '#ffffff', { align: 'center', shadow: SH });
   txt('BONKS ' + G.stats.bonks, W - 4, 3, '#ffb0a0', { align: 'right', shadow: SH });
-  if (G.state === 'rangePlay' && !TOUCH.on && G.t % 12 < 3 && !G.toast) txt('TAB: LEVELS', W - 4, H - 9, 'rgba(255,255,255,0.55)', { align: 'right' });
+  if (G.state === 'rangePlay' && !TOUCH.on && G.t % 12 < 3 && !G.toast) txt('TAB: SCORECARD', W - 4, H - 9, 'rgba(255,255,255,0.55)', { align: 'right' });
   drawToast();
 }
 
