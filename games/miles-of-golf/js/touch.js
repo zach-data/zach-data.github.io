@@ -7,7 +7,7 @@
   root.id = 'touch';
   root.innerHTML =
     '<div id="rotate">TURN YOUR PHONE SIDEWAYS FOR A BIGGER VIEW</div>' +
-    '<div id="tbtns"><button data-k="pause">MENU</button><button data-k="levels">SCORECARD</button><button data-k="swing">SWING</button></div>' +
+    '<div id="tbtns"><button data-k="pause">MENU</button><button data-k="levels">JOB CARD</button><button data-k="swing">SWING</button></div>' +
     '<div id="stick"><div id="knob"></div></div>' +
     '<div id="abtns"><button data-k="run" class="b" data-toggle="1">RUN</button><button data-k="action" class="a">A</button></div>';
   document.body.appendChild(root);

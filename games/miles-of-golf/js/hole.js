@@ -322,7 +322,7 @@ function renderHoleHUD() {
   if (h.repairsDone) {
     if (blink()) txt('WALK TO THE FLAG!', W / 2, 3, '#ff9a7a', { align: 'center', shadow: SH });
   } else {
-    txt('HOLE ' + (h.idx + 1) + '  PAR ' + h.def.par, W / 2, 3, '#ffffff', { align: 'center', shadow: SH });
+    txt('HOLE ' + (h.idx + 1), W / 2, 3, '#ffffff', { align: 'center', shadow: SH });
   }
   const left = type => h.tasks.filter(t => t.type === type && !t.done).length;
   drawDivot(W - 92, 8, false);
@@ -339,7 +339,7 @@ function renderHoleHUD() {
       panel(Math.round(W / 2 - w / 2), H - 15, w, 12, { alpha: 0.85 });
       txt(s, W / 2, H - 12, '#ffffff', { align: 'center' });
     } else if (G.state === 'play' && G.t % 12 < 3) {
-      if (!TOUCH.on) txt('TAB: SCORECARD', W - 4, H - 9, 'rgba(255,255,255,0.55)', { align: 'right' });
+      if (!TOUCH.on) txt('TAB: JOB CARD', W - 4, H - 9, 'rgba(255,255,255,0.55)', { align: 'right' });
     }
   }
   const helper = animalHelper(h);
@@ -357,7 +357,7 @@ function renderHoleIntro() {
   dim(0.35);
   panel(46, 30, 228, 118);
   txt('HOLE ' + (h.idx + 1), W / 2, 38, '#ffe066', { align: 'center', scale: 2, shadow: SH });
-  txt(def.name + '  -  PAR ' + def.par, W / 2, 57, '#9fe0ff', { align: 'center', shadow: SH });
+  txt(def.name, W / 2, 57, '#9fe0ff', { align: 'center', shadow: SH });
   txt(h.course.name, W / 2, 67, '#c8d0c0', { align: 'center', shadow: SH });
   let y = 82;
   drawDivot(66, y + 4, false); txt('FIX ' + def.divots + ' DIVOTS ON THE FAIRWAY', 80, y, '#fff', { shadow: SH }); y += 13;

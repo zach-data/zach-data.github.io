@@ -123,13 +123,13 @@ function renderHowto() {
   if (TOUCH.on) {
     row('JOYSTICK', 'WALK OR DRIVE (RUN: GO FAST)');
     row('A BUTTON', 'DIG, FIX AND SWING');
-    row('SCORECARD', 'PICK ANY HOLE, ANY ORDER');
+    row('JOB CARD', 'PICK WHERE TO WORK NEXT');
     row('SWING', 'PRACTICE SWING ANY TIME');
     row('MENU', 'PAUSE (OR TAP MENUS)');
   } else {
     row('ARROWS/WASD', 'WALK OR DRIVE (SHIFT: RUN)');
     row('SPACE / E', 'DIG, FIX AND SWING');
-    row('TAB / L', 'SCORECARD: PICK ANY HOLE');
+    row('TAB / L', 'JOB CARD: PICK WHERE TO WORK');
     row('G', 'PRACTICE SWING ANY TIME');
     row('ESC / P', 'PAUSE');
   }
@@ -146,7 +146,7 @@ function renderHowto() {
   line((x, yy) => drawIcon('club', x - 4, yy - 1), 'ONE SPOT HIDES A GOLDEN GOLF CLUB...');
   line((x, yy) => ctx.drawImage(SPR.duckLand, x - 3, yy), 'BUMP DUCKS OR BEAVERS TO HIRE HELP', '$' + HELPER_FEE);
   line((x, yy) => drawIcon('ball', x - 4, yy - 1), 'RANGE: GATHER BALLS, DODGE SHOTS!');
-  line((x, yy) => drawIcon('coin', x - 4, yy - 1), 'SHOP + LOST & FOUND AFTER EACH LEVEL');
+  line((x, yy) => drawIcon('coin', x - 4, yy - 1), 'SHOP + LOST & FOUND AFTER EVERY JOB');
   line((x, yy) => drawStar(x, yy + 3), 'PONDS? JUST SWIM ACROSS!');
   if (blink()) txt(KEY('PRESS ENTER', 'TAP') + ' TO GO BACK', W / 2, 164, '#ffe066', { align: 'center', shadow: SH });
 }
@@ -188,7 +188,7 @@ function renderCourseSelect() {
   const ax = G.sel ? 236 : 84, ay = 152 + Math.round(Math.sin(G.t * 6));
   ctx.fillStyle = '#ffe066';
   for (let r = 0; r < 4; r++) ctx.fillRect(ax - r, ay + r, 1 + 2 * r, 1);
-  if (blink()) txt(KEY('PRESS ENTER', 'TAP') + ' TO TEE OFF!', W / 2, 166, '#ffe066', { align: 'center', shadow: SH });
+  if (blink()) txt(KEY('PRESS ENTER', 'TAP') + ' TO START WORK!', W / 2, 166, '#ffe066', { align: 'center', shadow: SH });
 }
 
 // ---------------- Round and levels ----------------
@@ -282,7 +282,7 @@ function chooseLevel(i) {
   if (i === nh + 1) { Sound.play('select'); go(() => startSwing('levels')); return; }
   const L = G.levels[i];
   if (lv.mode === 'play' && i === G.cur) { Sound.play('select'); G.state = playStateOf(L); return; }
-  if (L.done) { Sound.play('nope'); lv.msg = 'YOU ALREADY FINISHED ' + (L.kind === 'range' ? 'THE RANGE' : 'HOLE ' + (i + 1)) + ' THIS ROUND!'; return; }
+  if (L.done) { Sound.play('nope'); lv.msg = 'YOU ALREADY FINISHED ' + (L.kind === 'range' ? 'THE RANGE' : 'HOLE ' + (i + 1)) + ' TODAY!'; return; }
   Sound.play('select');
   go(() => startLevel(i));
 }
@@ -320,9 +320,9 @@ function renderLevels() {
   ctx.fillStyle = CARD; ctx.fillRect(SC.x, SC.y, SC.w, SC.h);
   ctx.fillStyle = HEAD; ctx.fillRect(SC.x, SC.y, SC.w, 30);
   ctx.fillStyle = '#ffe066'; ctx.fillRect(SC.x, SC.y + 30, SC.w, 1);
-  txt('SCORECARD', W / 2, SC.y + 4, '#ffffff', { align: 'center', scale: 2, shadow: '#14301c' });
+  txt('JOB CARD', W / 2, SC.y + 4, '#ffffff', { align: 'center', scale: 2, shadow: '#14301c' });
   txt(crs.name, W / 2, SC.y + 20, '#ffe066', { align: 'center' });
-  txt(lv.mode === 'next' ? 'WHERE TO NEXT? PLAY THE HOLES IN ANY ORDER!' : 'JUMP TO ANY HOLE. YOUR PROGRESS IS SAVED.', W / 2, SC.y + 33, INK, { align: 'center' });
+  txt(lv.mode === 'next' ? 'WHERE SHOULD WE WORK NEXT? ANY ORDER IS OK!' : 'GO WORK ON ANY HOLE. YOUR WORK IS SAVED.', W / 2, SC.y + 33, INK, { align: 'center' });
 
   // Grid.
   const cw = scColW(), gx = SC.gx, gy = SC.gy, rh = SC.rowH, gw = SC.labelW + cw * nh;
@@ -333,18 +333,19 @@ function renderLevels() {
   for (let r = 0; r <= 4; r++) ctx.fillRect(gx, gy + r * rh, gw, 1);
   for (let c = 0; c <= nh; c++) ctx.fillRect(gx + SC.labelW + c * cw, gy, 1, rh * 4);
   ctx.fillRect(gx, gy, 1, rh * 4); ctx.fillRect(gx + gw, gy, 1, rh * 4 + 1);
-  const labels = ['HOLE', 'PAR', 'EARNED', 'STATUS'];
+  const labels = ['HOLE', 'TO FIX', 'EARNED', 'STATUS'];
   labels.forEach((l, r) => txt(l, gx + 4, gy + r * rh + 3, r === 0 ? '#ffffff' : INK));
   for (let i = 0; i < nh; i++) {
     const L = G.levels[i], cx = gx + SC.labelW + i * cw + cw / 2;
     txt(String(i + 1), cx, gy + 3, '#ffffff', { align: 'center' });
-    txt(String(crs.holes[L.idx].par), cx, gy + rh + 3, INK, { align: 'center' });
+    // Repairs still waiting on this hole ('NEW' until you visit it).
+    const toFix = L.done ? 0 : L.world ? L.world.tasks.filter(t => t.type !== 'earth' && !t.done).length : 'NEW';
+    txt(String(toFix), cx, gy + rh + 3, toFix === 0 ? '#2f9a4c' : INK, { align: 'center' });
     txt(L.stats ? '$' + L.stats.earned : '-', cx, gy + rh * 2 + 3, L.stats ? '#8a5a10' : LINE, { align: 'center' });
     const here = lv.mode === 'play' && i === G.cur;
-    const st = L.done ? 'DONE' : here ? 'HERE' : 'PLAY';
+    const st = L.done ? 'DONE' : here ? 'HERE' : 'TO DO';
     txt(st, cx, gy + rh * 3 + 3, L.done ? '#2f9a4c' : here ? '#c0392b' : INK, { align: 'center' });
   }
-  if (holeSel >= 0 && Math.floor(G.t * 3) % 2) txt('>', gx + SC.labelW + holeSel * cw + 2, gy + rh * 3 + 3, INK);
 
   // Selected hole's name.
   const info = holeSel >= 0
@@ -368,7 +369,7 @@ function renderLevels() {
   });
 
   const hint = lv.msg || (lv.mode === 'play'
-    ? KEY('ARROWS: PICK   ENTER: GO   TAB: CLOSE', 'TAP A HOLE OR BUTTON   SCORECARD: CLOSE')
+    ? KEY('ARROWS: PICK   ENTER: GO   TAB: CLOSE', 'TAP A HOLE OR BUTTON   JOB CARD: CLOSE')
     : KEY('ARROWS: PICK   ENTER: GO', 'TAP A HOLE OR BUTTON TO GO'));
   txt(hint, W / 2, SC.y + SC.h - 10, lv.msg ? '#c0392b' : '#5a7a60', { align: 'center' });
 }
@@ -376,7 +377,7 @@ function renderLevels() {
 // ---------------- Pause ----------------
 function openPause() { G.state = 'pause'; G.sel = 0; Sound.play('select'); }
 function pauseItems() {
-  return ['RESUME', 'SCORECARD', 'PRACTICE SWING', 'RESTART LEVEL', 'QUIT TO TITLE'];
+  return ['RESUME', 'JOB CARD', 'PRACTICE SWING', 'START OVER', 'QUIT TO TITLE'];
 }
 
 function updatePause() {
@@ -388,9 +389,9 @@ function updatePause() {
   Sound.play('select');
   switch (items[c]) {
     case 'RESUME': resume(); break;
-    case 'SCORECARD': resume(); openLevels(); break;
+    case 'JOB CARD': resume(); openLevels(); break;
     case 'PRACTICE SWING': resume(); go(() => startSwing(playStateOf(curLevel()))); break;
-    case 'RESTART LEVEL': {
+    case 'START OVER': {
       const L = curLevel();
       G.money = Math.max(0, G.money - L.stats.earned);
       for (const id of L.stats.found) if (id !== 'club' && G.coll[id] > 0) G.coll[id]--;
@@ -426,7 +427,7 @@ function renderSummary() {
   let y = 54;
   const row = (a, b, col = '#ffffff') => { txt(a, Lx, y, col, { shadow: SH }); txt(b, R, y, '#ffe066', { align: 'right', shadow: SH }); y += 11; };
   if (L.kind === 'hole') {
-    txt('HOLE ' + (L.idx + 1) + ' COMPLETE!', W / 2, 20, '#ffe066', { align: 'center', scale: 2, shadow: SH });
+    txt('HOLE ' + (L.idx + 1) + ' ALL FIXED!', W / 2, 20, '#ffe066', { align: 'center', scale: 2, shadow: SH });
     txt(G.hole.def.name, W / 2, 39, '#9fe0ff', { align: 'center', shadow: SH });
     row('DIVOTS FIXED  ' + st.divots + ' X $' + PAY.divot, '$' + st.divots * PAY.divot);
     row('PITCH MARKS   ' + st.pitches + ' X $' + PAY.pitch, '$' + st.pitches * PAY.pitch);
@@ -442,7 +443,7 @@ function renderSummary() {
     st.found.slice(0, 20).forEach((id, i) => drawIcon(id, Lx + i * 11, y));
     y += 15;
   } else {
-    txt('RANGE COMPLETE!', W / 2, 20, '#ffe066', { align: 'center', scale: 2, shadow: SH });
+    txt('RANGE ALL CLEAN!', W / 2, 20, '#ffe066', { align: 'center', scale: 2, shadow: SH });
     txt('DRIVING RANGE', W / 2, 39, '#9fe0ff', { align: 'center', shadow: SH });
     row('BALLS RETURNED  ' + st.balls + ' X $1', '$' + st.balls);
     row('RANGE CREW BONUS', '$' + st.bonus);
