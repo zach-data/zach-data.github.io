@@ -126,7 +126,7 @@ const GOLFERS = [
   { id: 'hank', name: 'HANK', job: 'CATTLE RANCHER', type: 'retiree', look: { skin: 1, hair: '#b0b0b0', hat: 'bucket', hatCol: '#a07a4a', shirt: '#c08060', pants: '#4a5a8a', mustache: true } },
 ];
 
-const JENNY = { skin: 0, hair: '#15121c', hat: 'visor', hatCol: '#e02a3a', shirt: '#d8283a', collar: '#ffffff', jenny: true, lips: '#d0304a' };
+const MARY = { skin: 0, hair: '#15121c', hat: 'visor', hatCol: '#e02a3a', shirt: '#d8283a', collar: '#ffffff', mary: true, lips: '#d0304a' };
 
 const SITUATIONS = {
   good: ['JUST STUCK ONE TO THREE FEET. BEAMING.', 'DROPPED A LONG BIRDIE PUTT. ALL SMILES.', 'BOOMED A DRIVE RIGHT DOWN THE MIDDLE.', 'CHIPPED IN FROM THE FRINGE! HIGH FIVES.'],
@@ -166,7 +166,7 @@ const LINES = {
   outNo: ['WHAT KIND OF CART RUNS OUT OF {D}?', 'AW, MAN. REALLY?', 'BUMMER. MAYBE NEXT TIME.'],
 };
 
-// Banter after a drink: [golfer, Jenny]. Flirty but friendly.
+// Banter after a drink: [golfer, Mary]. Flirty but friendly.
 const BANTER = {
   great: [
     ['YOU\'RE THE BEST THING ON THIS COURSE.', 'DON\'T LET THE GREENSKEEPER HEAR YOU.'],

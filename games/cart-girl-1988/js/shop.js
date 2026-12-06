@@ -1,5 +1,5 @@
 'use strict';
-// The 19th Hole: the pro shop bar where Jenny restocks the cart and buys upgrades.
+// The 19th Hole: the pro shop bar where Mary restocks the cart and buys upgrades.
 
 const SHOP_ROWS = 10;
 
@@ -31,34 +31,41 @@ function applyRestock(it) {
 
 const Shop = {
   tab: 0, sel: 0, scroll: 0, nextHole: 1, msg: '', msgT: 0,
-  open(nextHole) { Object.assign(this, { tab: 0, sel: 0, scroll: 0, nextHole, msg: '', msgT: 0 }); saveGame(); },
+  // Starts on FILL CART when the cart needs stock, otherwise on TEE OFF.
+  open(nextHole) { Object.assign(this, { tab: 0, sel: RESTOCK.length + (topOffCost() ? 0 : 1), scroll: 0, nextHole, msg: '', msgT: 0 }); saveGame(); },
   say(m) { this.msg = m; this.msgT = 2; },
   items() { return this.tab === 0 ? RESTOCK : UPGRADES; },
+  // Stock every slot on the cart in one go, or as much as the cash covers.
+  fillCart() {
+    const cost = topOffCost();
+    if (!cost) { Sound.play('nope'); this.say('THE CART IS ALREADY FULL!'); return false; }
+    if (G.money < cost) {
+      // Not enough for everything: fill the emptiest items first, one pack at a time.
+      let spent = 0, bought = true;
+      while (bought) {
+        bought = false;
+        const cur = r => (r.id === 'garnish' ? Math.min(...GARN_IDS.map(k => G.stock[k])) : G.stock[r.id]);
+        for (const r of RESTOCK.slice(1).sort((a, b) => cur(a) - cur(b))) {
+          const c = restockCost(r);
+          if (c.add && G.money - spent >= c.cost) { spent += c.cost; applyRestock(r); bought = true; break; }
+        }
+      }
+      if (!spent) { Sound.play('nope'); this.say('NOT ENOUGH CASH!'); return false; }
+      G.money -= spent; Sound.play('buy'); this.say(`RESTOCKED WHAT $${spent} COULD BUY.`);
+      return true;
+    }
+    G.money -= cost;
+    for (const r of RESTOCK.slice(1)) {
+      if (r.id === 'garnish') for (const k of GARN_IDS) G.stock[k] = 12;
+      else G.stock[r.id] = maxStock(r.id);
+    }
+    Sound.play('buy'); this.say('FULLY STOCKED. LET\'S GO!');
+    return true;
+  },
   buy(i) {
     if (this.tab === 0) {
       const it = RESTOCK[i];
-      if (it.id === 'all') {
-        let cost = topOffCost();
-        if (!cost) { Sound.play('nope'); this.say('THE CART IS ALREADY FULL!'); return; }
-        if (G.money < cost) {
-          // Buy what we can afford, cheapest first.
-          let spent = 0;
-          for (const r of RESTOCK.slice(1).sort((a, b) => a.cost - b.cost)) {
-            const c = restockCost(r);
-            if (c.add && G.money - spent >= c.cost) { spent += c.cost; applyRestock(r); }
-          }
-          if (!spent) { Sound.play('nope'); this.say('NOT ENOUGH CASH!'); return; }
-          G.money -= spent; Sound.play('buy'); this.say(`RESTOCKED WHAT $${spent} COULD BUY.`);
-          return;
-        }
-        G.money -= cost;
-        for (const r of RESTOCK.slice(1)) {
-          if (r.id === 'garnish') for (const k of GARN_IDS) G.stock[k] = 12;
-          else G.stock[r.id] = maxStock(r.id);
-        }
-        Sound.play('buy'); this.say('FULLY STOCKED. LET\'S GO!');
-        return;
-      }
+      if (it.id === 'all') { this.fillCart(); return; }
       const c = restockCost(it);
       if (!c.add) { Sound.play('nope'); this.say('NO ROOM FOR MORE.'); return; }
       if (G.money < c.cost) { Sound.play('nope'); this.say('NOT ENOUGH CASH!'); return; }
@@ -78,7 +85,7 @@ const Shop = {
 };
 
 function stateShop(dt) {
-  const S = Shop, items = S.items(), n = items.length + 1; // last row = tee off
+  const S = Shop, items = S.items(), n = items.length + 2; // then FILL CART and TEE OFF
   if ((S.msgT -= dt) <= 0) S.msg = '';
   if (pressed.left || pressed.right) { S.tab = 1 - S.tab; S.sel = 0; S.scroll = 0; Sound.play('move'); }
   // Clickable tabs.
@@ -89,8 +96,8 @@ function stateShop(dt) {
     const vis = i - S.scroll;
     rows.push(vis >= 0 && vis < SHOP_ROWS ? { x: 14, y: 34 + vis * 10 - 2, w: 292, h: 10 } : null);
   }
-  rows.push({ x: 196, y: 152, w: 112, h: 16 });
-  if (pressed.back) { S.sel = items.length; Sound.play('move'); delete pressed.action; }
+  rows.push({ x: 104, y: 152, w: 88, h: 16 }, { x: 198, y: 152, w: 110, h: 16 });
+  if (pressed.back) { S.sel = items.length + 1;Sound.play('move'); delete pressed.action; }
   const st = { sel: S.sel };
   const chosen = navList(st, n, rows);
   S.sel = st.sel;
@@ -100,6 +107,8 @@ function stateShop(dt) {
   }
   if (chosen >= 0) {
     if (chosen === items.length) {
+      if (S.fillCart()) S.sel = items.length + 1; // ready to tee off
+    } else if (chosen === items.length + 1) {
       Sound.play('select');
       saveGame();
       goState('holeIntro', () => startHole(S.nextHole));
@@ -146,6 +155,7 @@ function drawShop() {
   // Detail line.
   ctx.fillStyle = '#5a7468'; ctx.fillRect(14, 137, 292, 1);
   let detail = '';
+  const fc = topOffCost();
   if (S.msg) detail = S.msg;
   else if (S.sel < items.length) {
     const it = items[S.sel];
@@ -153,9 +163,12 @@ function drawShop() {
     else if (it.id === 'all') detail = 'FILL EVERY SLOT ON THE CART.';
     else if (it.id === 'garnish') detail = 'LEMONS, LIMES, CELERY AND CHERRIES.';
     else { const c = restockCost(it); detail = c.add ? `+${c.add} FOR $${c.cost}` : 'ALREADY FULL.'; }
+  } else if (S.sel === items.length) {
+    detail = !fc ? 'EVERY SLOT ON THE CART IS FULL.' : G.money >= fc ? `STOCK UP EVERYTHING FOR $${fc}.` : `BUYS WHAT YOUR $${G.money} COVERS, EMPTIEST FIRST.`;
   } else detail = `HEAD OUT FOR HOLE ${S.nextHole}.`;
   txt(detail, 20, 141, S.msg ? '#ffd040' : '#c8e0d0');
-  txt(`SHIFT ${G.shift}`, 20, 157, '#a8c0b0');
-  stars(70, 158, Math.round(G.rep * 2) / 2);
-  button(196, 152, 112, 16, `TEE OFF: HOLE ${S.nextHole}`, S.sel === items.length, { col: '#2a9a4a' });
+  txt(`SHIFT ${G.shift}`, 16, 152, '#a8c0b0');
+  stars(16, 162, Math.round(G.rep * 2) / 2);
+  button(104, 152, 88, 16, fc ? `FILL CART $${fc}` : 'CART FULL', S.sel === items.length, { col: fc ? '#d8283a' : '#6a5a6a' });
+  button(198, 152, 110, 16, `TEE OFF: HOLE ${S.nextHole}`, S.sel === items.length + 1, { col: '#2a9a4a' });
 }

@@ -58,7 +58,7 @@ function buildPortrait(L, mood) {
   // Hair that hangs behind the head.
   if (L.big) { R(hair, 1, 4, 22, 20); R(hairD, 1, 21, 22, 2); R(hairH, 3, 6, 2, 1); R(hairH, 19, 6, 2, 1); }
   if (L.long) { R(hairD, 3, 8, 18, 19); R(hair, 4, 8, 16, 18); }
-  if (L.jenny) { R(hair, 3, 8, 18, 15); R(hairD, 3, 21, 18, 2); R(hairH, 4, 12, 1, 6); }
+  if (L.mary) { R(hair, 3, 8, 18, 15); R(hairD, 3, 21, 18, 2); R(hairH, 4, 12, 1, 6); }
 
   // Shoulders and polo shirt.
   R(shD, 0, 28, 24, 6); R(sh, 1, 27, 22, 7); R(sh, 3, 26, 18, 1);
@@ -67,7 +67,7 @@ function buildPortrait(L, mood) {
   R(col, 5, 25, 5, 2); R(col, 14, 25, 5, 2); R(col, 7, 27, 3, 1); R(col, 14, 27, 3, 1);
   R(sk, 10, 25, 4, 2); R(sk, 11, 27, 2, 1);
   R(shD, 12, 28, 1, 5); // placket
-  if (L.jenny) { R('#ffffff', 16, 29, 1, 1); R('#ffffff', 18, 29, 1, 1); R('#ffffff', 16, 30, 3, 1); R('#ffffff', 17, 31, 1, 1); } // little heart logo
+  if (L.mary) { R('#ffffff', 16, 29, 1, 1); R('#ffffff', 18, 29, 1, 1); R('#ffffff', 16, 30, 3, 1); R('#ffffff', 17, 31, 1, 1); } // little heart logo
 
   // Head.
   for (let y = 5; y <= 22; y++) {
@@ -76,7 +76,7 @@ function buildPortrait(L, mood) {
     if (hw > 0) R(sk, 12 - hw, y, hw * 2, 1);
   }
   R(skD, 6, 19, 1, 2); R(skD, 17, 19, 1, 2);
-  if (!L.jenny) { R(sk, 3, 13, 2, 3); R(skD, 3, 14, 1, 1); R(sk, 19, 13, 2, 3); R(skD, 20, 14, 1, 1); }
+  if (!L.mary) { R(sk, 3, 13, 2, 3); R(skD, 3, 14, 1, 1); R(sk, 19, 13, 2, 3); R(skD, 20, 14, 1, 1); }
 
   // Hair on top.
   if (L.bald) {
@@ -90,7 +90,7 @@ function buildPortrait(L, mood) {
     R(hair, 4, 9, 2, 4); R(hair, 18, 9, 2, 4);
     R(hairH, 8, 4, 5, 1);
   }
-  if (L.jenny) {
+  if (L.mary) {
     // Black bob with blunt bangs.
     R(hair, 4, 9, 16, 2);
     R(hair, 4, 11, 3, 1); R(hair, 8, 11, 3, 1); R(hair, 13, 11, 3, 1); R(hair, 17, 11, 3, 1);
@@ -100,7 +100,7 @@ function buildPortrait(L, mood) {
 
   // Eyes.
   const ey = 14;
-  if (L.jenny) {
+  if (L.mary) {
     R(INK, 6, ey - 1, 4, 1); R(INK, 14, ey - 1, 4, 1);
     R('#2a1a24', 7, ey, 2, 3); R('#2a1a24', 15, ey, 2, 3);
     R('#ffffff', 7, ey, 1, 1); R('#ffffff', 15, ey, 1, 1);
@@ -120,7 +120,7 @@ function buildPortrait(L, mood) {
 
   // Mouth.
   const lip = L.lips || '#a0503a', my = 19;
-  if (mood === 2) { R(lip, 9, my - 1, 1, 1); R(lip, 14, my - 1, 1, 1); R(lip, 10, my, 4, 1); if (L.jenny || L.lips) R('#ffffff', 11, my - 1, 2, 1); }
+  if (mood === 2) { R(lip, 9, my - 1, 1, 1); R(lip, 14, my - 1, 1, 1); R(lip, 10, my, 4, 1); if (L.mary || L.lips) R('#ffffff', 11, my - 1, 2, 1); }
   else if (mood === 0) { R(lip, 10, my, 4, 1); R(lip, 9, my + 1, 1, 1); R(lip, 14, my + 1, 1, 1); }
   else R(lip, 10, my, 4, 1);
   if (L.mustache) { R(L.hair === '#d8d8d8' || L.hair === '#b0b0b0' ? '#c8c8c8' : hairD, 9, my - 2, 6, 1); R(hairD, 8, my - 1, 1, 1); R(hairD, 15, my - 1, 1, 1); }
@@ -135,9 +135,9 @@ function buildPortrait(L, mood) {
     }
     R(hd, 2, 9, 20, 1); R(shade(hc, 0.3), 9, 3, 4, 1); R(hd, 11, 5, 2, 2);
   } else if (L.hat === 'visor') {
-    const vy = L.jenny ? 6 : 7;
+    const vy = L.mary ? 6 : 7;
     R(hc, 4, vy, 16, 2); R(hd, 2, vy + 2, 20, 1); R(shade(hc, 0.35), 5, vy, 14, 1);
-    if (L.jenny) { R('#ffffff', 10, vy, 1, 2); R('#ffffff', 13, vy, 1, 2); R('#ffffff', 11, vy + 1, 2, 1); }
+    if (L.mary) { R('#ffffff', 10, vy, 1, 2); R('#ffffff', 13, vy, 1, 2); R('#ffffff', 11, vy + 1, 2, 1); }
   } else if (L.hat === 'bucket') {
     R(hc, 5, 1, 14, 8); R(hd, 2, 9, 20, 2); R(shade(hc, 0.25), 6, 2, 12, 1); R(hd, 5, 7, 14, 1);
   } else if (L.hat === 'band') {
@@ -148,7 +148,7 @@ function buildPortrait(L, mood) {
 
 const portraitCache = {};
 function portrait(L, mood, flip) {
-  const key = (L.jenny ? 'jenny' : L.hair + L.shirt + L.hatCol + L.skin) + mood + (flip ? 'f' : '');
+  const key = (L.mary ? 'mary' : L.hair + L.shirt + L.hatCol + L.skin) + mood + (flip ? 'f' : '');
   if (!portraitCache[key]) {
     const p = buildPortrait(L, mood);
     portraitCache[key] = flip ? flipH(p) : p;
@@ -194,7 +194,7 @@ function golferSprite(gf, frame, flip) {
   return golferCache[key];
 }
 
-// ---------- Jenny's beverage cart, top-down, facing right (26x16) ----------
+// ---------- Mary's beverage cart, top-down, facing right (26x16) ----------
 function buildCartTop() {
   const c = makeCanvas(26, 16), g = c.getContext('2d');
   const R = (col, x, y, w = 1, h = 1) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
@@ -205,7 +205,7 @@ function buildCartTop() {
   R('#d8283a', 1, 7, 24, 1); // red racing stripe
   // Cooler on the back.
   R('#2a5ab8', 1, 3, 7, 10); R('#3a7ad8', 2, 3, 5, 9); R('#ffffff', 2, 7, 5, 1);
-  // Seat and Jenny.
+  // Seat and Mary.
   R('#c8a070', 8, 4, 4, 8);
   R('#d8283a', 9, 4, 4, 8); // red top (shoulders)
   R('#15121c', 10, 5, 4, 6); R('#3a3450', 11, 6, 1, 2);
@@ -238,7 +238,7 @@ function buildCartSide() {
   R('#f4e080', 48, 19, 2, 2); // headlight
   // Seat.
   R('#a07848', 12, 13, 3, 8); R('#c8a070', 13, 17, 14, 3);
-  // Jenny.
+  // Mary.
   R('#d8283a', 18, 10, 7, 8); R('#a01828', 18, 16, 7, 2); // red top
   R('#f6d0aa', 24, 12, 7, 2); // arm to the wheel
   R('#202060', 20, 18, 9, 2); R('#f6d0aa', 28, 18, 2, 3); // shorts and leg

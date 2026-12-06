@@ -188,12 +188,12 @@ function stateTalk(dt) {
 function drawTalk() {
   const T = Talk, wg = T.wg, g = wg.g, b = T.cur;
   ctx.drawImage(courseScene(COURSES[G.courseIdx]), 0, 0);
-  // Jenny's cart parked behind her.
+  // Mary's cart parked behind her.
   ctx.drawImage(SPR.cartSide, 64, 58);
   const talking = b && b.who && T.shown < (b.text || '').length;
   const jy = 42 + (talking && b.who === 'j' && Math.floor(G.t * 10) % 2 ? -1 : 0);
   const gy = 42 + (talking && b.who === 'g' && Math.floor(G.t * 10) % 2 ? -1 : 0);
-  ctx.drawImage(portrait(JENNY, 2), 6, jy, 56, 72);
+  ctx.drawImage(portrait(MARY, 2), 6, jy, 56, 72);
   ctx.drawImage(portrait(g.look, T.face, true), 258, gy, 56, 72);
 
   // Who you're talking to.
@@ -212,7 +212,7 @@ function drawTalk() {
       txt(line, 22, 117 + i * 11, sel ? '#fff6d8' : '#c8b8d8');
     });
   } else if (b && b.text) {
-    const name = b.who === 'j' ? 'JENNY' : g.name;
+    const name = b.who === 'j' ? 'MARY' : g.name;
     const nw = Font.width(name) + 10, nx = b.who === 'j' ? 12 : 308 - nw;
     panel(nx, 105, nw, 12, { fill: b.who === 'j' ? '#d8283a' : '#3a5ab8', edge: '#f0c850' });
     txt(name, nx + nw / 2, 108, '#fff6d8', { align: 'center' });
