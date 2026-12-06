@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#1a0e1c">
+  <title>Cart Girl 1988</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #1a0e1c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      box-shadow: 0 0 0 4px #0c060e, 0 12px 40px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+    }
+    /* On-screen controls (phones and tablets) */
+    #touch { display: none; }
+    body.touch #touch { display: block; }
+    body.touch {
+      touch-action: none;
+      -webkit-user-select: none; user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body.touch canvas { touch-action: none; box-shadow: 0 0 0 3px #0c060e; }
+    body.touch.portrait { align-items: flex-start; padding-top: calc(10px + env(safe-area-inset-top)); box-sizing: border-box; }
+    #touch button {
+      font: bold 12px/1 ui-monospace, Menlo, monospace;
+      letter-spacing: 1px;
+      color: #fff4d8;
+      background: rgba(44, 20, 40, 0.72);
+      border: 2px solid rgba(255, 244, 216, 0.5);
+      border-radius: 10px;
+      padding: 0;
+      touch-action: none;
+      -webkit-user-select: none; user-select: none;
+    }
+    #touch button.on { background: rgba(240, 200, 80, 0.9); color: #2a1408; border-color: #f0c850; }
+    #stick {
+      position: fixed;
+      left: calc(14px + env(safe-area-inset-left));
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      width: 124px; height: 124px;
+      border-radius: 50%;
+      background: rgba(44, 20, 40, 0.55);
+      border: 2px solid rgba(255, 244, 216, 0.4);
+      touch-action: none;
+    }
+    #stick.on { border-color: #f0c850; }
+    #knob {
+      position: absolute; left: 50%; top: 50%;
+      width: 54px; height: 54px; margin: -27px 0 0 -27px;
+      border-radius: 50%;
+      background: rgba(255, 244, 216, 0.6);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+    }
+    #abtns {
+      position: fixed;
+      right: calc(14px + env(safe-area-inset-right));
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      width: 132px; height: 124px;
+    }
+    #abtns .a {
+      position: absolute; right: 0; top: 0;
+      width: 76px; height: 76px; border-radius: 50%;
+      font-size: 26px;
+      background: rgba(216, 40, 58, 0.8);
+    }
+    #abtns .b { position: absolute; left: 0; bottom: 0; width: 56px; height: 56px; border-radius: 50%; font-size: 20px; }
+    #tbtns {
+      position: fixed;
+      left: calc(10px + env(safe-area-inset-left));
+      top: calc(10px + env(safe-area-inset-top));
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    #tbtns button { width: 84px; height: 34px; font-size: 11px; }
+    body.portrait #tbtns {
+      left: 50%; top: auto; transform: translateX(-50%);
+      bottom: calc(150px + env(safe-area-inset-bottom));
+      flex-direction: row;
+    }
+    #rotate { display: none; }
+    body.portrait #rotate {
+      display: block; position: fixed; left: 0; right: 0;
+      bottom: calc(210px + env(safe-area-inset-bottom));
+      text-align: center; font: bold 11px/1.4 ui-monospace, Menlo, monospace;
+      letter-spacing: 1px; color: rgba(255, 244, 216, 0.45); pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game" width="320" height="180"></canvas>
+  <script src="js/util.js"></script>
+  <script src="js/font.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/course.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/touch.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/talk.js"></script>
+  <script src="js/bar.js"></script>
+  <script src="js/shop.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
