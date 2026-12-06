@@ -2,8 +2,9 @@
 // The golden golf club: a celebration cutscene and a timing-based practice swing.
 
 // ---------------- Cutscene ----------------
-function startClubScene() {
-  G.cs = { t: 0, parts: [] };
+// back: the state to return to. bought: true when it came from the pro shop.
+function startClubScene(back = 'play', bought = false) {
+  G.cs = { t: 0, parts: [], back, bought };
   G.state = 'clubScene';
   G.sel = 0;
   Sound.play('fanfare');
@@ -20,8 +21,13 @@ function updateClubScene(dt) {
   cs.parts = cs.parts.filter(q => q.life > 0 && q.y < H + 4);
   if (cs.t < 3) { if (cs.t > 0.5 && confirmPressed()) cs.t = 3; return; }
   const c = menuInput(2, W / 2, 156, 11, 140);
-  if (c === 0) { Sound.play('select'); go(() => startSwing('play')); }
-  else if (c === 1) { Sound.play('select'); G.state = 'play'; toast('YOU CAN PRACTICE ANYTIME FROM THE PAUSE MENU.', 3); }
+  if (c === 0) { Sound.play('select'); go(() => startSwing(cs.back)); }
+  else if (c === 1) {
+    Sound.play('select');
+    G.state = cs.back;
+    if (cs.back === 'shop') shopSay('ENJOY THE CLUB! PRESS ' + KEY('G', 'SWING') + ' TO PRACTICE ANY TIME.');
+    else toast(KEY('PRESS G', 'TAP SWING') + ' TO PRACTICE ANY TIME.', 3);
+  }
 }
 
 function renderClubScene() {
@@ -56,7 +62,7 @@ function renderClubScene() {
     const k = easeOutBounce(clamp((t - 0.5) / 0.8, 0, 1));
     txt('WOW!', W / 2, Math.round(lerp(-30, 8, k)), '#ffe066', { align: 'center', scale: 3, outline: '#3a2412', ow: 2 });
   }
-  if (t > 1.3) txt('YOU FOUND A GOLDEN GOLF CLUB!', W / 2, 34, '#ffffff', { align: 'center', outline: '#1a1040' });
+  if (t > 1.3) txt(cs.bought ? 'YOU BOUGHT A GOLDEN GOLF CLUB!' : 'YOU FOUND A GOLDEN GOLF CLUB!', W / 2, 34, '#ffffff', { align: 'center', outline: '#1a1040' });
   if (t >= 3) {
     panel(90, 150, 140, 26, { alpha: 0.9 });
     drawMenu(['PRACTICE SWING!', 'MAYBE LATER'], W / 2, 156, 11);
@@ -226,8 +232,9 @@ function renderSwing() {
     ctx.fillStyle = '#3fd17a'; ctx.fillRect(bx(-SW.ZONE), 153, bx(SW.ZONE) - bx(-SW.ZONE), 9);
     ctx.fillStyle = '#ffffff'; ctx.fillRect(bx(0), 152, 1, 11);
     if (s.phase !== 'ready') { ctx.fillStyle = '#ffffff'; ctx.fillRect(bx(s.v) - 1, 150, 3, 15); ctx.fillStyle = SH; ctx.fillRect(bx(s.v), 151, 1, 13); }
-    const help = s.phase === 'ready' ? 'PRESS SPACE TO START YOUR SWING'
-      : s.phase === 'power' ? 'PRESS SPACE TO SET YOUR POWER' : 'PRESS SPACE IN THE GREEN ZONE!';
+    const P = KEY('PRESS SPACE', 'TAP');
+    const help = s.phase === 'ready' ? P + ' TO START YOUR SWING'
+      : s.phase === 'power' ? P + ' TO SET YOUR POWER' : P + ' IN THE GREEN ZONE!';
     txt(help, W / 2, 165, '#ffffff', { align: 'center', shadow: SH });
   }
   if (s.phase === 'result') {
@@ -236,8 +243,8 @@ function renderSwing() {
     txt(s.label, W / 2, 47, col, { align: 'center', scale: 2, shadow: SH });
     txt(s.yards + ' YARDS', W / 2, 66, '#ffffff', { align: 'center', shadow: SH });
     if (s.newBest && blink()) txt('NEW RECORD!', W / 2, 77, '#ffe066', { align: 'center', shadow: SH });
-    txt('SPACE: AGAIN   ESC: BACK', W / 2, 90, '#9fe0ff', { align: 'center', shadow: SH });
+    txt(KEY('SPACE: AGAIN   ESC: BACK', 'TAP: AGAIN   MENU: BACK'), W / 2, 90, '#9fe0ff', { align: 'center', shadow: SH });
   } else if (s.phase !== 'flight') {
-    txt('ESC: BACK', W - 4, 16, 'rgba(255,255,255,0.7)', { align: 'right' });
+    txt(KEY('ESC: BACK', 'MENU: BACK'), W - 4, 16, 'rgba(255,255,255,0.7)', { align: 'right' });
   }
 }

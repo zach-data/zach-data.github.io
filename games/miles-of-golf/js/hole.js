@@ -335,11 +335,11 @@ function renderHoleHUD() {
   if (G.state === 'play' && !p.action && !G.pendingClub) {
     const tg = findTarget();
     if (tg) {
-      const s = 'SPACE: ' + taskLabel(tg), w = Font.width(s) + 12;
+      const s = KEY('SPACE: ', 'A: ') + taskLabel(tg), w = Font.width(s) + 12;
       panel(Math.round(W / 2 - w / 2), H - 15, w, 12, { alpha: 0.85 });
       txt(s, W / 2, H - 12, '#ffffff', { align: 'center' });
     } else if (G.state === 'play' && G.t % 12 < 3) {
-      txt('TAB: LEVELS', W - 4, H - 9, 'rgba(255,255,255,0.55)', { align: 'right' });
+      if (!TOUCH.on) txt('TAB: LEVELS', W - 4, H - 9, 'rgba(255,255,255,0.55)', { align: 'right' });
     }
   }
   const helper = animalHelper(h);
@@ -363,7 +363,7 @@ function renderHoleIntro() {
   drawDivot(66, y + 4, false); txt('FIX ' + def.divots + ' DIVOTS ON THE FAIRWAY', 80, y, '#fff', { shadow: SH }); y += 13;
   drawPitch(66, y + 5, false); txt('FIX ' + def.pitches + ' PITCH MARKS ON THE GREEN', 80, y, '#fff', { shadow: SH }); y += 13;
   ctx.drawImage(SPR.earth, 61, y + 1); txt('DIG LOOSE EARTH FOR TREASURE', 80, y, '#fff', { shadow: SH });
-  if (blink()) txt('PRESS ENTER TO START', W / 2, 134, '#ffe066', { align: 'center', shadow: SH });
+  if (blink()) txt(KEY('PRESS ENTER', 'TAP') + ' TO START', W / 2, 134, '#ffe066', { align: 'center', shadow: SH });
 }
 
 function renderHoleDone() {

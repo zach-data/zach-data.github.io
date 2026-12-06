@@ -5,6 +5,7 @@ const SHOP_ITEMS = [
   { id: 'shovel', kind: 'upgrade', names: ['SHARP SHOVEL', 'GOLDEN SHOVEL'], prices: [20, 45], desc: 'DIG AND FIX THINGS FASTER' },
   { id: 'shoes', kind: 'upgrade', names: ['SPEEDY SNEAKERS', 'ROCKET SHOES'], prices: [20, 45], desc: 'WALK AND DRIVE FASTER' },
   { id: 'detector', kind: 'gadget', name: 'METAL DETECTOR', price: 35, desc: 'ARROWS POINT TO BURIED TREASURE' },
+  { id: 'club', kind: 'club', name: 'GOLDEN CLUB', price: 40, desc: 'MISSED IT ON HOLE 1? IT IS FOR SALE HERE!' },
   { id: 'shades', kind: 'look', name: 'COOL SUNGLASSES', price: 15, desc: 'LOOK SUPER COOL' },
   { id: 'cape', kind: 'look', name: 'HERO CAPE', price: 30, desc: 'EVERY HERO NEEDS A CAPE' },
   { id: 'crown', kind: 'look', name: 'GOLD CROWN', price: 40, desc: 'ROYALTY OF THE FAIRWAY' },
@@ -19,18 +20,21 @@ function openShop() {
 
 function shopRows() {
   if (G.shop.tab === 0) {
-    const rows = SHOP_ITEMS.map(it => {
+    // The golden club is only for sale once Hole 1 is finished without digging it up.
+    const clubForSale = !G.hasClub && G.levels.length && G.levels[0].done;
+    const rows = SHOP_ITEMS.filter(it => it.kind !== 'club' || clubForSale).map(it => {
       if (it.kind === 'upgrade') {
         const lvl = G.upg[it.id];
         if (lvl >= it.names.length) return { label: it.names[it.names.length - 1], right: 'OWNED', desc: it.desc + ' (MAXED)', it };
         return { label: it.names[lvl], right: '$' + it.prices[lvl], desc: it.desc, it, price: it.prices[lvl] };
       }
+      if (it.kind === 'club') return { label: it.name, right: '$' + it.price, desc: it.desc, it, price: it.price };
       if (it.kind === 'gadget') {
         if (G.gadgets[it.id]) return { label: it.name, right: 'OWNED', desc: 'BEEP BEEP! IT FINDS EVERY BURIED TREASURE.', it };
         return { label: it.name, right: '$' + it.price, desc: it.desc, it, price: it.price };
       }
       const owned = G.looks.owned[it.id];
-      if (owned) return { label: it.name, right: G.looks.worn[it.id] ? 'WEARING' : 'WEAR', desc: 'PRESS ENTER TO WEAR OR REMOVE', it };
+      if (owned) return { label: it.name, right: G.looks.worn[it.id] ? 'WEARING' : 'WEAR', desc: KEY('PRESS ENTER', 'TAP') + ' TO WEAR OR REMOVE', it };
       return { label: it.name, right: '$' + it.price, desc: it.desc, it, price: it.price };
     });
     rows.push({ label: 'CONTINUE', right: '>', desc: 'BACK TO WORK!', cont: true });
@@ -82,6 +86,14 @@ function updateShop() {
     if (G.money < r.price) { Sound.play('nope'); shopSay('NOT ENOUGH MONEY YET. TRY THE LOST & FOUND!'); return; }
     G.money -= r.price;
     if (it.kind === 'upgrade') { G.upg[it.id]++; shopSay('GREAT CHOICE! YOU WILL BE SO QUICK.'); }
+    else if (it.kind === 'club') {
+      G.hasClub = true;
+      G.sel = 0;
+      Sound.play('buy');
+      shopSay('IT SHINES LIKE THE SUN! TAKE GOOD CARE OF IT.');
+      go(() => startClubScene('shop', true));
+      return;
+    }
     else if (it.kind === 'gadget') { G.gadgets[it.id] = true; shopSay('LISTEN FOR THE BEEP! FOLLOW THE BLUE ARROWS TO TREASURE.'); }
     else { G.looks.owned[it.id] = true; G.looks.worn[it.id] = true; shopSay('WOW, LOOKING SHARP!'); }
     Sound.play('buy');
@@ -181,5 +193,5 @@ function renderShop() {
   ctx.fillStyle = 'rgba(12,24,16,0.75)'; ctx.fillRect(4, 130, 46, 12);
   drawIcon('coin', 6, 132);
   txt('$' + G.money, 17, 133, '#ffe066', { shadow: SH });
-  txt('ESC: DONE', 4, 170, '#3a2412');
+  txt(KEY('ESC: DONE', 'MENU: DONE'), 4, 170, '#3a2412');
 }
