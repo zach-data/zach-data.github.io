@@ -123,13 +123,13 @@ function renderHowto() {
   if (TOUCH.on) {
     row('JOYSTICK', 'WALK OR DRIVE (RUN: GO FAST)');
     row('A BUTTON', 'DIG, FIX AND SWING');
-    row('LEVELS', 'SWITCH LEVEL');
+    row('SCORECARD', 'PICK ANY HOLE, ANY ORDER');
     row('SWING', 'PRACTICE SWING ANY TIME');
     row('MENU', 'PAUSE (OR TAP MENUS)');
   } else {
     row('ARROWS/WASD', 'WALK OR DRIVE (SHIFT: RUN)');
     row('SPACE / E', 'DIG, FIX AND SWING');
-    row('TAB / L', 'SWITCH LEVEL');
+    row('TAB / L', 'SCORECARD: PICK ANY HOLE');
     row('G', 'PRACTICE SWING ANY TIME');
     row('ESC / P', 'PAUSE');
   }
@@ -207,7 +207,8 @@ function startRound(ci) {
     ...crs.holes.map((hd, i) => ({ kind: 'hole', idx: i, name: 'HOLE ' + (i + 1) + ' - ' + hd.name })),
     { kind: 'range', idx: crs.holes.length, name: 'DRIVING RANGE' },
   ].map(l => ({ ...l, done: false, world: null, stats: null, p: null }));
-  go(() => startLevel(0));
+  G.cur = -1; G.hole = null; G.range = null; G.p = null;
+  go(() => openLevels('next'));
 }
 
 function startLevel(i) {
@@ -254,41 +255,128 @@ function renderLevelWorld() {
   if (G.hole) { renderHoleWorld(); renderHoleHUD(); } else if (G.range) { renderRangeWorld(); renderRangeHUD(); }
 }
 
-// Level switcher (Tab).
-function openLevels() { G.state = 'levels'; G.sel = G.cur; Sound.play('select'); G.lvMsg = ''; }
+// ---------------- Scorecard (level picker) ----------------
+// mode 'play': opened with Tab / LEVELS during a level (can close and resume).
+// mode 'next': shown at the start of a round and after the shop, to pick where to go next.
+const SC = { x: 14, y: 8, w: 292, h: 164, gx: 22, gy: 52, labelW: 58, gw: 276, rowH: 12 };
+
+function openLevels(mode = 'play') {
+  const nh = G.levels.length - 1;
+  G.lv = { mode, msg: '', lastHole: 0 };
+  let i = mode === 'play' ? G.cur : G.levels.findIndex(l => !l.done);
+  if (i < 0) i = 0;
+  G.sel = i;
+  if (i < nh) G.lv.lastHole = i;
+  G.state = 'levels';
+  Sound.play('select');
+}
+
+function scColW() { return Math.floor((SC.gw - SC.labelW) / (G.levels.length - 1)); }
+function scButtons() {
+  const y = 126, h = 20;
+  return [{ x: 30, y, w: 124, h }, { x: 166, y, w: 124, h }]; // range, swing
+}
+
+function chooseLevel(i) {
+  const nh = G.levels.length - 1, lv = G.lv;
+  if (i === nh + 1) { Sound.play('select'); go(() => startSwing('levels')); return; }
+  const L = G.levels[i];
+  if (lv.mode === 'play' && i === G.cur) { Sound.play('select'); G.state = playStateOf(L); return; }
+  if (L.done) { Sound.play('nope'); lv.msg = 'YOU ALREADY FINISHED ' + (L.kind === 'range' ? 'THE RANGE' : 'HOLE ' + (i + 1)) + ' THIS ROUND!'; return; }
+  Sound.play('select');
+  go(() => startLevel(i));
+}
 
 function updateLevels() {
-  if (pressed.levels || pressed.pause) { G.state = playStateOf(curLevel()); Sound.play('select'); return; }
-  const c = menuInput(G.levels.length, W / 2, 52, 12, 220);
-  if (c < 0) return;
-  const L = G.levels[c];
-  if (c === G.cur) { G.state = playStateOf(L); Sound.play('select'); return; }
-  if (L.done) { Sound.play('nope'); G.lvMsg = 'YOU ALREADY FINISHED THAT ONE THIS ROUND!'; return; }
-  Sound.play('select');
-  go(() => startLevel(c));
+  const lv = G.lv, nh = G.levels.length - 1;
+  if (lv.mode === 'play' && (pressed.levels || pressed.pause)) { G.state = playStateOf(curLevel()); Sound.play('select'); return; }
+  if (pressed.swing) { chooseLevel(nh + 1); return; }
+  let s = G.sel;
+  if (pressed.left) s = s < nh ? (s + nh - 1) % nh : (s === nh ? nh + 1 : nh);
+  if (pressed.right) s = s < nh ? (s + 1) % nh : (s === nh ? nh + 1 : nh);
+  if (pressed.down && s < nh) s = nh;
+  if (pressed.up && s >= nh) s = lv.lastHole;
+  // Mouse / touch: hole columns and the two buttons.
+  const cw = scColW();
+  let hover = -1;
+  if (mouse.y >= SC.gy && mouse.y < SC.gy + SC.rowH * 4) {
+    const c = Math.floor((mouse.x - SC.gx - SC.labelW) / cw);
+    if (c >= 0 && c < nh) hover = c;
+  }
+  scButtons().forEach((b, k) => { if (mouse.x >= b.x && mouse.x < b.x + b.w && mouse.y >= b.y && mouse.y < b.y + b.h) hover = nh + k; });
+  if (hover >= 0 && (mouse.moved || mouse.click)) s = hover;
+  if (s !== G.sel) { G.sel = s; lv.msg = ''; Sound.play('move'); }
+  if (s < nh) lv.lastHole = s;
+  if ((hover >= 0 && mouse.click) || pressed.enter || pressed.action) chooseLevel(G.sel);
 }
 
 function renderLevels() {
-  renderLevelWorld();
-  dim(0.5);
-  panel(24, 14, 272, 152);
-  txt('CHOOSE A LEVEL', W / 2, 22, '#ffe066', { align: 'center', scale: 2, shadow: SH });
-  G.levels.forEach((L, i) => {
-    const y = 52 + i * 12, on = G.sel === i;
-    const col = L.done ? '#7a8a7a' : on ? '#ffe066' : '#e8f0e0';
-    if (on) txt('>', 52 + Math.round(Math.sin(G.t * 8)), y, '#ffe066', { shadow: SH });
-    txt(L.name, 62, y, col, { shadow: SH });
-    const st = L.done ? 'DONE' : i === G.cur ? 'HERE' : L.world ? 'STARTED' : '';
-    txt(st, 268, y, L.done ? '#3fd17a' : i === G.cur ? '#ffe066' : '#9fe0ff', { align: 'right', shadow: SH });
+  const lv = G.lv, nh = G.levels.length - 1, crs = course();
+  if (lv.mode === 'play' && (G.hole || G.range)) { renderLevelWorld(); dim(0.55); }
+  else { drawScene(G.t, { sunY: 46, style: crs.scene }); dim(0.25); }
+  const CARD = '#f7f1dc', INK = '#24452c', LINE = '#7fa486', HEAD = '#2f6b3a';
+  // The card.
+  ctx.fillStyle = '#0b1a10'; ctx.fillRect(SC.x - 1, SC.y - 1, SC.w + 2, SC.h + 2);
+  ctx.fillStyle = CARD; ctx.fillRect(SC.x, SC.y, SC.w, SC.h);
+  ctx.fillStyle = HEAD; ctx.fillRect(SC.x, SC.y, SC.w, 30);
+  ctx.fillStyle = '#ffe066'; ctx.fillRect(SC.x, SC.y + 30, SC.w, 1);
+  txt('SCORECARD', W / 2, SC.y + 4, '#ffffff', { align: 'center', scale: 2, shadow: '#14301c' });
+  txt(crs.name, W / 2, SC.y + 20, '#ffe066', { align: 'center' });
+  txt(lv.mode === 'next' ? 'WHERE TO NEXT? PLAY THE HOLES IN ANY ORDER!' : 'JUMP TO ANY HOLE. YOUR PROGRESS IS SAVED.', W / 2, SC.y + 33, INK, { align: 'center' });
+
+  // Grid.
+  const cw = scColW(), gx = SC.gx, gy = SC.gy, rh = SC.rowH, gw = SC.labelW + cw * nh;
+  const holeSel = G.sel < nh ? G.sel : -1;
+  if (holeSel >= 0) { ctx.fillStyle = 'rgba(255,224,102,0.55)'; ctx.fillRect(gx + SC.labelW + holeSel * cw, gy, cw, rh * 4); }
+  ctx.fillStyle = HEAD; ctx.fillRect(gx, gy, gw, rh);
+  ctx.fillStyle = LINE;
+  for (let r = 0; r <= 4; r++) ctx.fillRect(gx, gy + r * rh, gw, 1);
+  for (let c = 0; c <= nh; c++) ctx.fillRect(gx + SC.labelW + c * cw, gy, 1, rh * 4);
+  ctx.fillRect(gx, gy, 1, rh * 4); ctx.fillRect(gx + gw, gy, 1, rh * 4 + 1);
+  const labels = ['HOLE', 'PAR', 'EARNED', 'STATUS'];
+  labels.forEach((l, r) => txt(l, gx + 4, gy + r * rh + 3, r === 0 ? '#ffffff' : INK));
+  for (let i = 0; i < nh; i++) {
+    const L = G.levels[i], cx = gx + SC.labelW + i * cw + cw / 2;
+    txt(String(i + 1), cx, gy + 3, '#ffffff', { align: 'center' });
+    txt(String(crs.holes[L.idx].par), cx, gy + rh + 3, INK, { align: 'center' });
+    txt(L.stats ? '$' + L.stats.earned : '-', cx, gy + rh * 2 + 3, L.stats ? '#8a5a10' : LINE, { align: 'center' });
+    const here = lv.mode === 'play' && i === G.cur;
+    const st = L.done ? 'DONE' : here ? 'HERE' : 'PLAY';
+    txt(st, cx, gy + rh * 3 + 3, L.done ? '#2f9a4c' : here ? '#c0392b' : INK, { align: 'center' });
+  }
+  if (holeSel >= 0 && Math.floor(G.t * 3) % 2) txt('>', gx + SC.labelW + holeSel * cw + 2, gy + rh * 3 + 3, INK);
+
+  // Selected hole's name.
+  const info = holeSel >= 0
+    ? 'HOLE ' + (holeSel + 1) + ' - ' + crs.holes[G.levels[holeSel].idx].name + (G.levels[holeSel].done ? '  (DONE)' : G.levels[holeSel].world ? '  (STARTED)' : '')
+    : G.sel === nh ? 'DRIVING RANGE - SCOOP BALLS IN THE CART' : 'PRACTICE SWING - HOW FAR CAN YOU HIT IT?';
+  txt(info, W / 2, gy + rh * 4 + 5, INK, { align: 'center' });
+
+  // Big buttons.
+  const R = G.levels[nh];
+  const rangeLabel = R.done ? 'RANGE DONE' : lv.mode === 'play' && G.cur === nh ? 'BACK TO RANGE' : 'GO TO THE RANGE';
+  const btns = [[rangeLabel, 'ball', R.done ? '#8a9a8a' : '#d6493f'], ['PRACTICE SWING', 'club', '#3f6fd6']];
+  scButtons().forEach((b, k) => {
+    const on = G.sel === nh + k, bob = on ? -Math.round(Math.abs(Math.sin(G.t * 6))) : 0;
+    const [label, icon, col] = btns[k];
+    ctx.fillStyle = '#0b1a10'; ctx.fillRect(b.x, b.y + 2, b.w, b.h);
+    if (on) { ctx.fillStyle = '#ffe066'; ctx.fillRect(b.x - 2, b.y - 2 + bob, b.w + 4, b.h + 4); }
+    ctx.fillStyle = col; ctx.fillRect(b.x, b.y + bob, b.w, b.h);
+    ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.fillRect(b.x, b.y + bob, b.w, 2);
+    drawIcon(icon, b.x + 6, b.y + 6 + bob);
+    txt(label, b.x + b.w / 2 + 7, b.y + 7 + bob, '#ffffff', { align: 'center', shadow: '#0b1a10' });
   });
-  txt(G.lvMsg || 'EACH LEVEL CAN BE FINISHED ONCE PER ROUND', W / 2, 132, G.lvMsg ? '#ff9a7a' : '#c8d0c0', { align: 'center', shadow: SH });
-  txt(KEY('ENTER: GO    TAB: CLOSE', 'TAP: GO    LEVELS: CLOSE'), W / 2, 150, '#9fe0ff', { align: 'center', shadow: SH });
+
+  const hint = lv.msg || (lv.mode === 'play'
+    ? KEY('ARROWS: PICK   ENTER: GO   TAB: CLOSE', 'TAP A HOLE OR BUTTON   SCORECARD: CLOSE')
+    : KEY('ARROWS: PICK   ENTER: GO', 'TAP A HOLE OR BUTTON TO GO'));
+  txt(hint, W / 2, SC.y + SC.h - 10, lv.msg ? '#c0392b' : '#5a7a60', { align: 'center' });
 }
 
 // ---------------- Pause ----------------
 function openPause() { G.state = 'pause'; G.sel = 0; Sound.play('select'); }
 function pauseItems() {
-  return ['RESUME', 'SWITCH LEVEL', 'PRACTICE SWING', 'RESTART LEVEL', 'QUIT TO TITLE'];
+  return ['RESUME', 'SCORECARD', 'PRACTICE SWING', 'RESTART LEVEL', 'QUIT TO TITLE'];
 }
 
 function updatePause() {
@@ -300,7 +388,7 @@ function updatePause() {
   Sound.play('select');
   switch (items[c]) {
     case 'RESUME': resume(); break;
-    case 'SWITCH LEVEL': resume(); openLevels(); break;
+    case 'SCORECARD': resume(); openLevels(); break;
     case 'PRACTICE SWING': resume(); go(() => startSwing(playStateOf(curLevel()))); break;
     case 'RESTART LEVEL': {
       const L = curLevel();
